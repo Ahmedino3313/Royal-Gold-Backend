@@ -5,15 +5,26 @@ import { getProductById } from '../models/productModel.js'
 export const placeOrder = async (req, res) => {
     try {
         const user_id = req.user.id
-        const { items } = req.body
-
-        // items looks like: [{ product_id: 1, quantity: 2 }, ...]
+        const {
+            items,
+            customer_name,
+            phone,
+            address,
+            city,
+            notes,
+            payment_reference,
+            payment_status,
+        } = req.body
 
         if (!items || items.length === 0) {
         return res.status(400).json({ message: 'No items in order' })
         }
 
-        // Calculate total amount
+        if (!customer_name || !phone || !address || !city) {
+        return res.status(400).json({ message: 'Delivery details are required' })
+        }
+
+        // Calculate total
         let total_amount = 0
         for (const item of items) {
         const product = await getProductById(item.product_id)
@@ -23,10 +34,20 @@ export const placeOrder = async (req, res) => {
         total_amount += product.price * item.quantity
         }
 
-        // Create the order
-        const order = await createOrder(user_id, total_amount)
+        // Create order with all details
+        const order = await createOrder(
+            user_id,
+            total_amount,
+            customer_name,
+            phone,
+            address,
+            city,
+            notes,
+            payment_reference,
+            payment_status
+        )
 
-        // Save each order item
+        // Save order items
         for (const item of items) {
         const product = await getProductById(item.product_id)
         await createOrderItems(order.id, item.product_id, item.quantity, product.price)
@@ -34,7 +55,7 @@ export const placeOrder = async (req, res) => {
 
         res.status(201).json({
         message: 'Order placed successfully',
-        order
+        order,
         })
 
     } catch (error) {

@@ -1,10 +1,23 @@
 import pool from '../config/db.js'
 
 // Create a new order
-export const createOrder = async (user_id, total_amount) => {
+export const createOrder = async (
+    user_id,
+    total_amount,
+    customer_name,
+    phone,
+    address,
+    city,
+    notes,
+    payment_reference,
+    payment_status
+    ) => {
     const result = await pool.query(
-        'INSERT INTO orders (user_id, total_amount) VALUES ($1, $2) RETURNING *',
-        [user_id, total_amount]
+        `INSERT INTO orders 
+        (user_id, total_amount, customer_name, phone, address, city, notes, payment_reference, payment_status) 
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) 
+        RETURNING *`,
+        [user_id, total_amount, customer_name, phone, address, city, notes, payment_reference, payment_status]
     )
     return result.rows[0]
 }
