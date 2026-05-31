@@ -16,7 +16,13 @@ const app = express()
 
 // Security middleware
 app.use(helmet())
-app.use(cors())
+app.use(cors({
+    origin: [
+        'http://localhost:5173',
+        'https://royal-gold-cakes.vercel.app'
+    ],
+    credentials: true,
+}))
 app.use(express.json())
 
 // Rate limiting
@@ -41,3 +47,4 @@ const PORT = process.env.PORT || 5000
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`)
 })
+
